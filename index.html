@@ -22,33 +22,34 @@
       <div class="nav-dropdown">
         <button class="nav-dropdown-toggle" type="button">Collections</button>
         <div class="nav-dropdown-menu">
-          <a href="index.html#collections">All Collections</a>
+          <a href="collection.html?c=all">All Products</a>
           <a href="collection.html?c=clover">Clover Collection</a>
           <a href="collection.html?c=carti">Carti Collection</a>
           <a href="collection.html?c=cc">CC Collection</a>
+          <a href="collection.html?c=signature">Signature Collection</a>
         </div>
       </div>
     </div>
     <a href="index.html" class="nav-logo"><img src="images/logo-seal-cream.png" alt="Heritage Luxury Finds"></a>
     <div class="nav-links nav-links-right">
-      <a href="index.html#catalog">Catalog</a>
+      <a href="collection.html?c=all">All Products</a>
       <a href="index.html#contact">Contact</a>
-      <button class="nav-cart" aria-label="Cart" onclick="alert('Checkout coming soon ✨')">
+      <button class="nav-cart" aria-label="Cart" onclick="location.href='cart.html'">
         <span>Cart</span>
         <span class="nav-cart-num">(0)</span>
       </button>
     </div>
-    <button class="nav-cart-mobile" type="button" aria-label="Cart" onclick="alert('Checkout coming soon ✨')">
+    <button class="nav-cart-mobile" type="button" aria-label="Cart" onclick="location.href='cart.html'">
       Cart <span class="nav-cart-num">(0)</span>
     </button>
   </div>
   <div class="nav-mobile-menu" id="mobileMenu">
     <a href="index.html">Home</a>
-    <a href="index.html#collections">All Collections</a>
+    <a href="collection.html?c=all">All Products</a>
     <a href="collection.html?c=clover">Clover Collection</a>
     <a href="collection.html?c=carti">Carti Collection</a>
     <a href="collection.html?c=cc">CC Collection</a>
-    <a href="index.html#catalog">Catalog</a>
+    <a href="collection.html?c=signature">Signature Collection</a>
     <a href="index.html#contact">Contact</a>
   </div>
 </header>
@@ -73,9 +74,11 @@
 <div class="hero-caption">
   <img class="hero-logo" src="images/logo-tagline-navy.png?v=2" alt="Luxury Finds by Lisa Dee">
   <div class="hero-links">
+    <a href="collection.html?c=all">All Products</a>
     <a href="collection.html?c=clover">Clover Collection</a>
     <a href="collection.html?c=carti">Carti Collection</a>
     <a href="collection.html?c=cc">CC Collection</a>
+    <a href="collection.html?c=signature">Signature Collection</a>
   </div>
 </div>
 
@@ -124,7 +127,8 @@
   <div class="product-grid" id="homeGrid"></div>
 </section>
 
-<script src="js/products.js?v=2"></script>
+<script src="js/products.js?v=4"></script>
+<script src="js/cart.js?v=2"></script>
 <script>
 (function() {
   const grid = document.getElementById('homeGrid');
@@ -132,7 +136,7 @@
     return '<a href="product.html?id=' + p.id + '" class="product-card">' +
       '<div class="card-img"><img src="' + p.image + '" alt="' + p.name + '" loading="lazy"></div>' +
       '<p class="card-name">' + p.name + '</p>' +
-      '<p class="card-price">$' + p.price.toFixed(2) + '</p>' +
+      '<p class="card-price">' + window.formatPrice(p.price) + '</p>' +
       '<span class="card-btn">View Details</span>' +
     '</a>';
   }).join('');
@@ -172,8 +176,8 @@
     </div>
     <div class="fcol">
       <h4>Shop</h4>
-      <a href="index.html#collections">All Collections</a>
-      <a href="index.html#catalog">All Products</a>
+      <a href="collection.html?c=all">All Products</a>
+      <a href="index.html#collections">Collections</a>
     </div>
     <div class="fcol">
       <h4>Connect</h4>

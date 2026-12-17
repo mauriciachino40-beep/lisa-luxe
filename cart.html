@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Bag — Heritage Luxury Finds</title>
+  <link rel="stylesheet" href="css/style.css?v=21">
+</head>
+<body>
+
+<!-- ====== Announcement ====== -->
+<div class="announce">Luxury Finds by Lisa Dee &middot; Hand-selected jewelry &amp; accessories</div>
+
+<!-- ====== Navigation ====== -->
+<header class="nav">
+  <div class="nav-inner">
+    <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links nav-links-left">
+      <a href="index.html">Home</a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button">Collections</button>
+        <div class="nav-dropdown-menu">
+          <a href="collection.html?c=all">All Products</a>
+          <a href="collection.html?c=clover">Clover Collection</a>
+          <a href="collection.html?c=carti">Carti Collection</a>
+          <a href="collection.html?c=cc">CC Collection</a>
+          <a href="collection.html?c=signature">Signature Collection</a>
+        </div>
+      </div>
+    </div>
+    <a href="index.html" class="nav-logo"><img src="images/logo-seal-cream.png" alt="Heritage Luxury Finds"></a>
+    <div class="nav-links nav-links-right">
+      <a href="collection.html?c=all">All Products</a>
+      <a href="index.html#contact">Contact</a>
+      <button class="nav-cart" aria-label="Cart" onclick="location.href='cart.html'">
+        <span>Cart</span>
+        <span class="nav-cart-num">(0)</span>
+      </button>
+    </div>
+    <button class="nav-cart-mobile" type="button" aria-label="Cart" onclick="location.href='cart.html'">
+      Cart <span class="nav-cart-num">(0)</span>
+    </button>
+  </div>
+  <div class="nav-mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="collection.html?c=all">All Products</a>
+    <a href="collection.html?c=clover">Clover Collection</a>
+    <a href="collection.html?c=carti">Carti Collection</a>
+    <a href="collection.html?c=cc">CC Collection</a>
+    <a href="collection.html?c=signature">Signature Collection</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</header>
+
+<!-- ====== Bag & Checkout ====== -->
+<section class="cart-page">
+  <h1 class="cart-title">Your Bag</h1>
+
+  <div id="cartEmpty" class="cart-empty" hidden>
+    <p>Your bag is empty.</p>
+    <a href="collection.html?c=clover" class="cart-link-btn">Continue Shopping</a>
+  </div>
+
+  <div id="cartView" class="cart-grid" hidden>
+    <div>
+      <ul class="cart-items" id="cartItems"></ul>
+      <p class="cart-tier" id="cartTier"></p>
+    </div>
+
+    <aside class="cart-side">
+      <div class="cart-summary" id="cartSummary"></div>
+
+      <form id="checkoutForm" class="co-form" novalidate>
+        <h2>Shipping Details</h2>
+        <div class="co-row">
+          <label>Full name *<input name="name" autocomplete="name" required></label>
+        </div>
+        <div class="co-row co-2">
+          <label>Email *<input name="email" type="email" autocomplete="email" required></label>
+          <label>Instagram <span class="opt">(optional)</span><input name="instagram" placeholder="@yourhandle"></label>
+        </div>
+        <div class="co-row">
+          <label>Phone <span class="opt">(optional)</span><input name="phone" type="tel" autocomplete="tel"></label>
+        </div>
+        <div class="co-row">
+          <label>Country *
+            <select name="country" autocomplete="country-name" required>
+              <option value="United States">United States</option>
+              <option value="Canada">Canada</option>
+            </select>
+          </label>
+        </div>
+        <div class="co-row">
+          <label>Address *<input name="address1" autocomplete="address-line1" required></label>
+        </div>
+        <div class="co-row">
+          <label>Apartment, suite, etc. <span class="opt">(optional)</span><input name="address2" autocomplete="address-line2"></label>
+        </div>
+        <div class="co-row co-3">
+          <label>City *<input name="city" autocomplete="address-level2" required></label>
+          <label>State / Province *<input name="state" autocomplete="address-level1" required></label>
+          <label>ZIP / Postal code *<input name="zip" autocomplete="postal-code" required></label>
+        </div>
+        <div class="co-row">
+          <label>Order note <span class="opt">(optional)</span><textarea name="note" rows="3" placeholder="Anything we should know — gift wrap, sizing questions…"></textarea></label>
+        </div>
+        <input class="co-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <p class="co-error" id="coError" hidden></p>
+        <button type="submit" class="pdp-add" id="placeBtn">Place Order</button>
+        <p class="co-note">No payment is taken now. Within 24 hours we'll email you a secure PayPal invoice for your items plus shipping. Your order is confirmed once the invoice is paid.</p>
+      </form>
+    </aside>
+  </div>
+
+  <div id="cartDone" class="cart-done" hidden>
+    <p class="done-kicker">Thank you</p>
+    <h2>Your order has been received</h2>
+    <p class="done-id">Order number <strong id="doneId"></strong></p>
+    <p>We'll email a secure PayPal invoice to <strong id="doneEmail"></strong> within 24 hours. Shipping is added on the invoice, and your pieces are prepared once it's paid.</p>
+    <p class="done-small">Didn't get it? Check your spam folder, or message us on Instagram with your order number.</p>
+    <a href="index.html" class="cart-link-btn">Back to Home</a>
+  </div>
+
+  <div id="cartFallback" class="cart-done" hidden>
+    <p class="done-kicker">Almost there</p>
+    <h2>Please send us your order</h2>
+    <p>We couldn't submit your order automatically. Copy the details below and send them to us on Instagram — we'll reply with your PayPal invoice.</p>
+    <textarea id="fallbackText" class="fallback-text" rows="10" readonly></textarea>
+    <div class="fallback-btns">
+      <button type="button" class="pdp-add" id="copyOrder">Copy Order</button>
+      <a class="cart-link-btn" id="igLink" target="_blank" rel="noopener">Open Instagram</a>
+    </div>
+  </div>
+</section>
+
+<script src="js/products.js?v=4"></script>
+<script src="js/cart.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (x, hasTbd) {
+    if (x === null || x === undefined || isNaN(Number(x))) return '???';
+    if (hasTbd) return Number(x) > 0 ? '$' + Number(x).toFixed(2) + ' + ???' : '???';
+    return '$' + Number(x).toFixed(2);
+  };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function render() {
+    var t = Cart.totals();
+    $('cartEmpty').hidden = t.count > 0;
+    $('cartView').hidden = t.count === 0;
+    if (!t.count) return;
+
+    $('cartItems').innerHTML = t.lines.map(function (l) {
+      var opts = Cart.optionText(l.options);
+      return '<li class="cart-item" data-key="' + esc(l.key) + '">' +
+        '<a href="product.html?id=' + l.id + '" class="ci-img"><img src="' + l.image + '" alt=""></a>' +
+        '<div class="ci-body">' +
+          '<a href="product.html?id=' + l.id + '" class="ci-name">' + esc(l.name) + '</a>' +
+          (opts ? '<p class="ci-opts">' + esc(opts) + '</p>' : '') +
+          '<div class="ci-row">' +
+            '<div class="ci-qty"><button type="button" data-d="-1" aria-label="Decrease">&minus;</button><span>' + l.qty + '</span><button type="button" data-d="1" aria-label="Increase">+</button></div>' +
+            '<button type="button" class="ci-remove">Remove</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ci-price">' + money(l.lineTotal) + '</div>' +
+      '</li>';
+    }).join('');
+
+    var next = Cart.tiers.slice().reverse().find(function (x) { return t.count < x.qty; });
+    $('cartTier').textContent = next
+      ? 'Add ' + (next.qty - t.count) + ' more item' + (next.qty - t.count > 1 ? 's' : '') + ' to get ' + next.pct + '% off your order.'
+      : "You've unlocked our best set price: " + t.discountPct + '% off.';
+
+    $('cartSummary').innerHTML =
+      '<div class="cs-row"><span>Subtotal (' + t.count + ' item' + (t.count > 1 ? 's' : '') + ')</span><span>' + money(t.subtotal, t.hasTbd) + '</span></div>' +
+      (t.discountPct && t.discount > 0 ? '<div class="cs-row cs-disc"><span>Set discount (' + t.discountPct + '%)</span><span>&minus;' + money(t.discount) + '</span></div>' : '') +
+      '<div class="cs-row cs-muted"><span>Shipping</span><span>Added to invoice</span></div>' +
+      '<div class="cs-row cs-total"><span>Total</span><span>' + money(t.total, t.hasTbd) + '</span></div>';
+  }
+
+  $('cartItems').addEventListener('click', function (e) {
+    var li = e.target.closest('.cart-item');
+    if (!li) return;
+    var key = li.dataset.key;
+    var item = Cart.load().find(function (i) { return i.key === key; });
+    if (!item) return;
+    if (e.target.dataset.d) Cart.setQty(key, item.qty + parseInt(e.target.dataset.d, 10));
+    if (e.target.classList.contains('ci-remove')) Cart.setQty(key, 0);
+  });
+  document.addEventListener('cart:change', render);
+  $('checkoutForm').addEventListener('input', function (e) {
+    e.target.classList.remove('invalid');
+    if (!this.querySelector('.invalid')) $('coError').hidden = true;
+  });
+
+  $('checkoutForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var err = $('coError');
+    var bad = Array.prototype.filter.call(f.querySelectorAll('[required]'), function (el) { return !el.value.trim(); });
+    f.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim());
+    if (!emailOk && bad.indexOf(f.email) < 0) bad.push(f.email);
+    if (bad.length) {
+      bad.forEach(function (el) { el.classList.add('invalid'); });
+      err.textContent = 'Please fill in the highlighted fields.';
+      err.hidden = false;
+      bad[0].focus();
+      return;
+    }
+    err.hidden = true;
+
+    var t = Cart.totals();
+    var val = function (n) { return f[n].value.trim(); };
+    var ig = val('instagram');
+    if (ig && ig[0] !== '@') ig = '@' + ig;
+    var order = {
+      orderId: Cart.newOrderId(),
+      createdAt: new Date().toISOString(),
+      currency: 'USD',
+      items: t.lines.map(function (l) { return { id: l.id, name: l.name, options: l.options, qty: l.qty, unitPrice: l.unitPrice, lineTotal: l.lineTotal }; }),
+      itemCount: t.count,
+      subtotal: t.subtotal, discountPct: t.discountPct, discount: t.discount, total: t.total,
+      customer: { name: val('name'), email: val('email'), instagram: ig, phone: val('phone'),
+                  country: val('country'), address1: val('address1'), address2: val('address2'),
+                  city: val('city'), state: val('state'), zip: val('zip'), note: val('note') },
+      website: f.website.value
+    };
+
+    var btn = $('placeBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    Cart.submit(order).then(function (res) {
+      $('cartView').hidden = true;
+      document.querySelector('.cart-title').hidden = true;
+      if (res.ok) {
+        $('doneId').textContent = order.orderId;
+        $('doneEmail').textContent = order.customer.email;
+        $('cartDone').hidden = false;
+        Cart.clear();
+        $('cartEmpty').hidden = true;
+      } else {
+        $('fallbackText').value = Cart.orderText(order);
+        $('igLink').href = 'https://ig.me/m/' + Cart.igHandle;
+        $('cartFallback').hidden = false;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  $('copyOrder').addEventListener('click', function () {
+    var ta = $('fallbackText');
+    var done = function () { $('copyOrder').textContent = 'Copied ✓'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); document.execCommand('copy'); done(); });
+    else { ta.select(); document.execCommand('copy'); done(); }
+  });
+
+  render();
+})();
+</script>
+
+<!-- ====== Footer ====== -->
+<footer class="footer" id="contact">
+  <div class="service-badges">
+    <div class="service-badge">
+      <div class="sb-title">Hand-Finished</div>
+      <div class="sb-sub">Plated &amp; inspected with care</div>
+    </div>
+    <div class="service-badge">
+      <div class="sb-title">Secure Checkout</div>
+      <div class="sb-sub">Encrypted &amp; safe</div>
+    </div>
+    <div class="service-badge">
+      <div class="sb-title">Ships US &amp; Canada</div>
+      <div class="sb-sub">Prepared within 3 days</div>
+    </div>
+    <div class="service-badge">
+      <div class="sb-title">Customer Care</div>
+      <div class="sb-sub">Email &middot; WhatsApp &middot; Instagram</div>
+    </div>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="images/logo-mark-cream.png" alt="Heritage Luxury Finds">
+      Heritage Luxury Finds
+      <p>Preloved designer handbags &amp; accessories.</p>
+    </div>
+    <div class="fcol">
+      <h4>Shop</h4>
+      <a href="collection.html?c=all">All Products</a>
+      <a href="index.html#collections">Collections</a>
+    </div>
+    <div class="fcol">
+      <h4>Connect</h4>
+      <a href="mailto:kitchcrew213@gmail.com">Email</a>
+      <a href="https://wa.me/15627542260" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://instagram.com/heritage_luxury_finds" target="_blank" rel="noopener">Instagram</a>
+    </div>
+  </div>
+  <div class="footer-news">
+    <h4>Sign up for our newsletter</h4>
+    <form class="footer-form" onsubmit="event.preventDefault();alert('Thanks for subscribing!')">
+      <input type="email" placeholder="Your email address" required>
+      <button type="submit">SUBSCRIBE</button>
+    </form>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Heritage Luxury Finds</span>
+    <a href="#">Privacy Policy</a>
+  </div>
+</footer>
+
+<script>
+function toggleMenu() {
+  var menu = document.getElementById('mobileMenu');
+  var btn = document.querySelector('.nav-burger');
+  var open = menu.classList.toggle('open');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+document.querySelectorAll('#mobileMenu a').forEach(function(link) {
+  link.addEventListener('click', function() {
+    document.getElementById('mobileMenu').classList.remove('open');
+    document.querySelector('.nav-burger').setAttribute('aria-expanded', 'false');
+  });
+});
+</script>
+</body>
+</html>

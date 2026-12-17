@@ -22,33 +22,34 @@
       <div class="nav-dropdown">
         <button class="nav-dropdown-toggle" type="button">Collections</button>
         <div class="nav-dropdown-menu">
-          <a href="index.html#collections">All Collections</a>
+          <a href="collection.html?c=all">All Products</a>
           <a href="collection.html?c=clover">Clover Collection</a>
           <a href="collection.html?c=carti">Carti Collection</a>
           <a href="collection.html?c=cc">CC Collection</a>
+          <a href="collection.html?c=signature">Signature Collection</a>
         </div>
       </div>
     </div>
     <a href="index.html" class="nav-logo"><img src="images/logo-seal-cream.png" alt="Heritage Luxury Finds"></a>
     <div class="nav-links nav-links-right">
-      <a href="index.html#catalog">Catalog</a>
+      <a href="collection.html?c=all">All Products</a>
       <a href="index.html#contact">Contact</a>
-      <button class="nav-cart" aria-label="Cart" onclick="alert('Checkout coming soon ✨')">
+      <button class="nav-cart" aria-label="Cart" onclick="location.href='cart.html'">
         <span>Cart</span>
         <span class="nav-cart-num">(0)</span>
       </button>
     </div>
-    <button class="nav-cart-mobile" type="button" aria-label="Cart" onclick="alert('Checkout coming soon ✨')">
+    <button class="nav-cart-mobile" type="button" aria-label="Cart" onclick="location.href='cart.html'">
       Cart <span class="nav-cart-num">(0)</span>
     </button>
   </div>
   <div class="nav-mobile-menu" id="mobileMenu">
     <a href="index.html">Home</a>
-    <a href="index.html#collections">All Collections</a>
+    <a href="collection.html?c=all">All Products</a>
     <a href="collection.html?c=clover">Clover Collection</a>
     <a href="collection.html?c=carti">Carti Collection</a>
     <a href="collection.html?c=cc">CC Collection</a>
-    <a href="index.html#catalog">Catalog</a>
+    <a href="collection.html?c=signature">Signature Collection</a>
     <a href="index.html#contact">Contact</a>
   </div>
 </header>
@@ -132,8 +133,8 @@
     </div>
     <div class="fcol">
       <h4>Shop</h4>
-      <a href="index.html#collections">All Collections</a>
-      <a href="index.html#catalog">All Products</a>
+      <a href="collection.html?c=all">All Products</a>
+      <a href="index.html#collections">Collections</a>
     </div>
     <div class="fcol">
       <h4>Connect</h4>
@@ -156,16 +157,19 @@
 </footer>
 
 <!-- ====== JS ====== -->
-<script src="js/products.js?v=2"></script>
+<script src="js/products.js?v=4"></script>
+<script src="js/cart.js?v=2"></script>
 <script>
 const COLLECTIONS = {
-  clover: { name: 'Clover Collection', sub: 'Necklaces & bracelets' },
-  carti: { name: 'Carti Collection', sub: 'Bangles' },
-  cc: { name: 'CC Collection', sub: 'Earrings' }
+  all: { name: 'All Products', sub: 'Complete catalog — rings, necklaces, bracelets, earrings & sets' },
+  clover: { name: 'Clover Collection', sub: 'Necklaces, bracelets, rings & earrings' },
+  carti: { name: 'Carti Collection', sub: 'Bangles, rings, necklaces & earrings' },
+  cc: { name: 'CC Collection', sub: 'Rings, bangles, necklaces & earrings' },
+  signature: { name: 'Signature Collection', sub: 'Rings, necklaces, bracelets & earrings' }
 };
 
 const params = new URLSearchParams(window.location.search);
-const key = COLLECTIONS[params.get('c')] ? params.get('c') : 'clover';
+const key = COLLECTIONS[params.get('c')] ? params.get('c') : 'all';
 const col = COLLECTIONS[key];
 
 document.title = col.name + ' — Heritage Luxury Finds';
@@ -173,7 +177,7 @@ document.getElementById('colTitle').textContent = col.name;
 document.getElementById('colSub').textContent = col.sub;
 document.getElementById('crumbCurrent').textContent = col.name;
 
-const products = window.PRODUCTS.filter(p => p.collection === key);
+const products = key === 'all' ? window.PRODUCTS.slice() : window.PRODUCTS.filter(p => p.collection === key);
 const categories = [...new Set(products.map(p => p.category))];
 let activeCat = 'All';
 let sort = 'featured';
@@ -191,15 +195,15 @@ function card(p) {
   return '<a href="product.html?id=' + p.id + '" class="product-card">' +
     '<div class="card-img"><img src="' + p.image + '" alt="' + p.name + '" loading="lazy"></div>' +
     '<p class="card-name">' + p.name + '</p>' +
-    '<p class="card-price">$' + p.price.toFixed(2) + '</p>' +
+    '<p class="card-price">' + window.formatPrice(p.price) + '</p>' +
     '<span class="card-btn">View Details</span>' +
   '</a>';
 }
 
 function sorted(list) {
   const arr = list.slice();
-  if (sort === 'price-asc') arr.sort((a, b) => a.price - b.price);
-  if (sort === 'price-desc') arr.sort((a, b) => b.price - a.price);
+  if (sort === 'price-asc') arr.sort((a, b) => (a.price == null ? Infinity : a.price) - (b.price == null ? Infinity : b.price));
+  if (sort === 'price-desc') arr.sort((a, b) => (b.price == null ? -Infinity : b.price) - (a.price == null ? -Infinity : a.price));
   if (sort === 'name-asc') arr.sort((a, b) => a.name.localeCompare(b.name));
   return arr;
 }

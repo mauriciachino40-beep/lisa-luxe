@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Product — Heritage Luxury Finds</title>
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=22">
 </head>
 <body>
 
@@ -22,33 +22,34 @@
       <div class="nav-dropdown">
         <button class="nav-dropdown-toggle" type="button">Collections</button>
         <div class="nav-dropdown-menu">
-          <a href="index.html#collections">All Collections</a>
+          <a href="collection.html?c=all">All Products</a>
           <a href="collection.html?c=clover">Clover Collection</a>
           <a href="collection.html?c=carti">Carti Collection</a>
           <a href="collection.html?c=cc">CC Collection</a>
+          <a href="collection.html?c=signature">Signature Collection</a>
         </div>
       </div>
     </div>
     <a href="index.html" class="nav-logo"><img src="images/logo-seal-cream.png" alt="Heritage Luxury Finds"></a>
     <div class="nav-links nav-links-right">
-      <a href="index.html#catalog">Catalog</a>
+      <a href="collection.html?c=all">All Products</a>
       <a href="index.html#contact">Contact</a>
-      <button class="nav-cart" aria-label="Cart" onclick="alert('Checkout coming soon ✨')">
+      <button class="nav-cart" aria-label="Cart" onclick="location.href='cart.html'">
         <span>Cart</span>
         <span class="nav-cart-num">(0)</span>
       </button>
     </div>
-    <button class="nav-cart-mobile" type="button" aria-label="Cart" onclick="alert('Checkout coming soon ✨')">
+    <button class="nav-cart-mobile" type="button" aria-label="Cart" onclick="location.href='cart.html'">
       Cart <span class="nav-cart-num">(0)</span>
     </button>
   </div>
   <div class="nav-mobile-menu" id="mobileMenu">
     <a href="index.html">Home</a>
-    <a href="index.html#collections">All Collections</a>
+    <a href="collection.html?c=all">All Products</a>
     <a href="collection.html?c=clover">Clover Collection</a>
     <a href="collection.html?c=carti">Carti Collection</a>
     <a href="collection.html?c=cc">CC Collection</a>
-    <a href="index.html#catalog">Catalog</a>
+    <a href="collection.html?c=signature">Signature Collection</a>
     <a href="index.html#contact">Contact</a>
   </div>
 </header>
@@ -65,7 +66,10 @@
   <div class="pdp-gallery">
     <div class="pdp-main">
       <img src="images/placeholder.svg" alt="Product image" id="mainImg">
+      <button type="button" class="pdp-nav pdp-nav-prev" id="galleryPrev" aria-label="Previous photo" hidden>&lsaquo;</button>
+      <button type="button" class="pdp-nav pdp-nav-next" id="galleryNext" aria-label="Next photo" hidden>&rsaquo;</button>
     </div>
+    <div class="pdp-thumbs" id="pdpThumbs" hidden></div>
   </div>
 
   <div class="pdp-info">
@@ -74,7 +78,8 @@
 
     <div id="variantBox"></div>
 
-    <button class="pdp-add" onclick="alert('Checkout coming soon ✨')">Add to Cart</button>
+    <p class="pdp-pick-msg" id="pickMsg" hidden></p>
+    <button class="pdp-add" id="pdpAdd" type="button">Add to Cart</button>
 
     <div class="pdp-payment">
       <span class="pay-methods">PayPal &middot; Venmo &middot; Zelle</span>
@@ -225,8 +230,8 @@
     </div>
     <div class="fcol">
       <h4>Shop</h4>
-      <a href="index.html#collections">All Collections</a>
-      <a href="index.html#catalog">All Products</a>
+      <a href="collection.html?c=all">All Products</a>
+      <a href="index.html#collections">Collections</a>
     </div>
     <div class="fcol">
       <h4>Connect</h4>
@@ -249,19 +254,48 @@
 </footer>
 
 <!-- ====== JS ====== -->
-<script src="js/products.js?v=2"></script>
+<script src="js/products.js?v=4"></script>
+<script src="js/cart.js?v=2"></script>
 <script>
 (function() {
   const params = new URLSearchParams(window.location.search);
   const product = window.PRODUCTS.find(p => p.id === params.get('id')) || window.PRODUCTS[0];
 
-  const COL_NAMES = { clover: 'Clover Collection', carti: 'Carti Collection', cc: 'CC Collection' };
+  const COL_NAMES = { clover: 'Clover Collection', carti: 'Carti Collection', cc: 'CC Collection', signature: 'Signature Collection' };
+
+  const gallery = (Array.isArray(product.images) && product.images.length) ? product.images : [product.image];
+  let activeImgIdx = 0;
+  const mainImg = document.getElementById('mainImg');
+  const thumbsBox = document.getElementById('pdpThumbs');
+  const prevBtn = document.getElementById('galleryPrev');
+  const nextBtn = document.getElementById('galleryNext');
+
+  function showPhoto(i) {
+    activeImgIdx = (i + gallery.length) % gallery.length;
+    mainImg.src = gallery[activeImgIdx];
+    thumbsBox.querySelectorAll('.pdp-thumb').forEach((b, idx) => b.classList.toggle('active', idx === activeImgIdx));
+  }
 
   document.title = product.name + ' — Heritage Luxury Finds';
-  document.getElementById('mainImg').src = product.image;
-  document.getElementById('mainImg').alt = product.name;
+  mainImg.src = gallery[0];
+  mainImg.alt = product.name;
+  if (gallery.length > 1) {
+    prevBtn.hidden = false;
+    nextBtn.hidden = false;
+    thumbsBox.hidden = false;
+    thumbsBox.innerHTML = gallery.map((src, idx) =>
+      '<button type="button" class="pdp-thumb' + (idx === 0 ? ' active' : '') + '" aria-label="Photo ' + (idx + 1) + '">' +
+        '<img src="' + src + '" alt="' + product.name + ' photo ' + (idx + 1) + '" loading="lazy">' +
+      '</button>'
+    ).join('');
+    thumbsBox.querySelectorAll('.pdp-thumb').forEach((btn, idx) => {
+      btn.addEventListener('click', () => showPhoto(idx));
+    });
+    prevBtn.addEventListener('click', () => showPhoto(activeImgIdx - 1));
+    nextBtn.addEventListener('click', () => showPhoto(activeImgIdx + 1));
+  }
   document.getElementById('pdpTitle').textContent = product.name;
-  document.getElementById('pdpPrice').textContent = '$' + product.price.toFixed(2);
+  document.getElementById('pdpPrice').textContent = window.formatPrice(product.price);
   document.getElementById('pdpDesc').textContent = product.desc;
   document.getElementById('crumbProduct').textContent = product.name;
   document.getElementById('crumbCol').textContent = COL_NAMES[product.collection];
@@ -287,6 +321,32 @@
     });
   });
 
+  // Add to cart — every option must be chosen
+  document.getElementById('pdpAdd').addEventListener('click', function() {
+    const opts = {};
+    const missing = [];
+    box.querySelectorAll('.variant-group').forEach((g, i) => {
+      const act = g.querySelector('.variant-pill.active');
+      g.classList.remove('missing');
+      if (act) opts[product.variants[i].name] = act.textContent;
+      else { missing.push(product.variants[i].name); g.classList.add('missing'); }
+    });
+    const msg = document.getElementById('pickMsg');
+    if (missing.length) {
+      msg.textContent = 'Please choose: ' + missing.join(', ');
+      msg.hidden = false;
+      return;
+    }
+    msg.hidden = true;
+    Cart.add(product.id, opts, 1);
+    ctsCount = Cart.count();
+    renderProgress(ctsCount);
+  });
+  box.addEventListener('click', e => {
+    const g = e.target.closest('.variant-group');
+    if (g) g.classList.remove('missing');
+  });
+
   // Related products (same collection, or fall back to others)
   const same = window.PRODUCTS.filter(p => p.collection === product.collection && p.id !== product.id);
   const pool = same.length >= 3 ? same : window.PRODUCTS.filter(p => p.id !== product.id);
@@ -294,7 +354,7 @@
     return '<a href="product.html?id=' + p.id + '" class="product-card">' +
       '<div class="card-img"><img src="' + p.image + '" alt="' + p.name + '" loading="lazy"></div>' +
       '<p class="card-name">' + p.name + '</p>' +
-      '<p class="card-price">$' + p.price.toFixed(2) + '</p>' +
+      '<p class="card-price">' + window.formatPrice(p.price) + '</p>' +
       '<span class="card-btn">View Details</span>' +
     '</a>';
   }).join('');
@@ -311,7 +371,7 @@
       '<a class="cts__media" href="product.html?id=' + s.id + '"><img src="' + s.image + '" alt="' + s.name + '"></a>' +
       '<div class="cts__body">' +
         '<a class="cts__title" href="product.html?id=' + s.id + '">' + s.name + '</a>' +
-        '<span class="cts__price">$' + s.price.toFixed(2) + '</span>' +
+        '<span class="cts__price">' + window.formatPrice(s.price) + '</span>' +
         '<div class="cts__row">' +
           '<span class="cts__selectwrap"><select class="cts__select">' + opts + '</select></span>' +
           '<button class="cts__add" type="button">Add</button>' +
@@ -360,16 +420,33 @@
     setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 900);
   }
 
-  document.querySelectorAll('#ctsList .cts__add').forEach(btn => {
-    btn.addEventListener('click', () => { ctsCount++; renderProgress(ctsCount); markAdded(btn); });
+  function ctsAdd(li, idx) {
+    const sel = li.querySelector('.cts__select');
+    if (!sel.value) { sel.classList.add('invalid'); sel.focus(); return false; }
+    sel.classList.remove('invalid');
+    const s = set[idx];
+    Cart.add(s.id, { [s.variants[0].name]: sel.value }, 1);
+    return true;
+  }
+  const ctsItems = document.querySelectorAll('#ctsList .cts__item');
+  ctsItems.forEach((li, idx) => {
+    li.querySelector('.cts__select').addEventListener('change', e => e.target.classList.remove('invalid'));
+    const btn = li.querySelector('.cts__add');
+    btn.addEventListener('click', () => {
+      if (ctsAdd(li, idx)) { ctsCount = Cart.count(); renderProgress(ctsCount); markAdded(btn); }
+    });
   });
   document.getElementById('ctsAddAll').addEventListener('click', function() {
-    ctsCount += set.length;
+    const unchosen = Array.prototype.find.call(ctsItems, li => !li.querySelector('.cts__select').value);
+    if (unchosen) { const sel = unchosen.querySelector('.cts__select'); sel.classList.add('invalid'); sel.focus(); return; }
+    ctsItems.forEach((li, idx) => ctsAdd(li, idx));
+    ctsCount = Cart.count();
     renderProgress(ctsCount);
     markAdded(this);
   });
 
-  renderProgress(0);
+  ctsCount = Cart.count();
+  renderProgress(ctsCount);
 })();
 </script>
 <script>
