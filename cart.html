@@ -60,7 +60,7 @@
 
   <div id="cartEmpty" class="cart-empty" hidden>
     <p>Your bag is empty.</p>
-    <a href="collection.html?c=clover" class="cart-link-btn">Continue Shopping</a>
+    <a href="collection.html?c=all" class="cart-link-btn">Continue Shopping</a>
   </div>
 
   <div id="cartView" class="cart-grid" hidden>
@@ -71,73 +71,29 @@
 
     <aside class="cart-side">
       <div class="cart-summary" id="cartSummary"></div>
-
-      <form id="checkoutForm" class="co-form" novalidate>
-        <h2>Shipping Details</h2>
-        <div class="co-row">
-          <label>Full name *<input name="name" autocomplete="name" required></label>
-        </div>
-        <div class="co-row co-2">
-          <label>Email *<input name="email" type="email" autocomplete="email" required></label>
-          <label>Instagram <span class="opt">(optional)</span><input name="instagram" placeholder="@yourhandle"></label>
-        </div>
-        <div class="co-row">
-          <label>Phone <span class="opt">(optional)</span><input name="phone" type="tel" autocomplete="tel"></label>
-        </div>
-        <div class="co-row">
-          <label>Country *
-            <select name="country" autocomplete="country-name" required>
-              <option value="United States">United States</option>
-              <option value="Canada">Canada</option>
-            </select>
-          </label>
-        </div>
-        <div class="co-row">
-          <label>Address *<input name="address1" autocomplete="address-line1" required></label>
-        </div>
-        <div class="co-row">
-          <label>Apartment, suite, etc. <span class="opt">(optional)</span><input name="address2" autocomplete="address-line2"></label>
-        </div>
-        <div class="co-row co-3">
-          <label>City *<input name="city" autocomplete="address-level2" required></label>
-          <label>State / Province *<input name="state" autocomplete="address-level1" required></label>
-          <label>ZIP / Postal code *<input name="zip" autocomplete="postal-code" required></label>
-        </div>
-        <div class="co-row">
-          <label>Order note <span class="opt">(optional)</span><textarea name="note" rows="3" placeholder="Anything we should know — gift wrap, sizing questions…"></textarea></label>
-        </div>
-        <input class="co-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-        <p class="co-error" id="coError" hidden></p>
-        <button type="submit" class="pdp-add" id="placeBtn">Place Order</button>
-        <p class="co-note">No payment is taken now. Within 24 hours we'll email you a secure PayPal invoice for your items plus shipping. Your order is confirmed once the invoice is paid.</p>
-      </form>
+      <div class="co-form">
+        <button type="button" class="pdp-add" id="placeBtn">Place Order</button>
+        <p class="co-note">No address or payment needed here. Click <strong>Place Order</strong> to automatically copy your order summary, then send it to Lisa to confirm and pay.</p>
+      </div>
     </aside>
   </div>
 
   <div id="cartDone" class="cart-done" hidden>
-    <p class="done-kicker">Thank you</p>
-    <h2>Your order has been received</h2>
-    <p class="done-id">Order number <strong id="doneId"></strong></p>
-    <p>We'll email a secure PayPal invoice to <strong id="doneEmail"></strong> within 24 hours. Shipping is added on the invoice, and your pieces are prepared once it's paid.</p>
-    <p class="done-small">Didn't get it? Check your spam folder, or message us on Instagram with your order number.</p>
-    <a href="index.html" class="cart-link-btn">Back to Home</a>
-  </div>
-
-  <div id="cartFallback" class="cart-done" hidden>
-    <p class="done-kicker">Almost there</p>
-    <h2>Please send us your order</h2>
-    <p>We couldn't submit your order automatically. Copy the details below and send them to us on Instagram — we'll reply with your PayPal invoice.</p>
-    <textarea id="fallbackText" class="fallback-text" rows="10" readonly></textarea>
+    <p class="done-kicker" id="doneKicker">Copied to clipboard ✓</p>
+    <h2>Send your order to Lisa</h2>
+    <p id="doneSub">Your order summary has been automatically copied. Just paste and send it to Lisa to confirm your pieces and complete payment.</p>
+    <textarea id="orderSummaryText" class="fallback-text" rows="10" readonly></textarea>
     <div class="fallback-btns">
-      <button type="button" class="pdp-add" id="copyOrder">Copy Order</button>
+      <button type="button" class="pdp-add" id="copyOrder">Copy Order Again</button>
+      <a class="cart-link-btn" id="waLink" target="_blank" rel="noopener">Send via WhatsApp</a>
       <a class="cart-link-btn" id="igLink" target="_blank" rel="noopener">Open Instagram</a>
     </div>
+    <p class="done-small"><a href="collection.html?c=all">Continue Shopping</a></p>
   </div>
 </section>
 
 <script src="js/products.js?v=4"></script>
-<script src="js/cart.js?v=2"></script>
+<script src="js/cart.js?v=3"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -192,71 +148,51 @@
     if (e.target.classList.contains('ci-remove')) Cart.setQty(key, 0);
   });
   document.addEventListener('cart:change', render);
-  $('checkoutForm').addEventListener('input', function (e) {
-    e.target.classList.remove('invalid');
-    if (!this.querySelector('.invalid')) $('coError').hidden = true;
-  });
 
-  $('checkoutForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var f = e.target;
-    var err = $('coError');
-    var bad = Array.prototype.filter.call(f.querySelectorAll('[required]'), function (el) { return !el.value.trim(); });
-    f.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
-    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim());
-    if (!emailOk && bad.indexOf(f.email) < 0) bad.push(f.email);
-    if (bad.length) {
-      bad.forEach(function (el) { el.classList.add('invalid'); });
-      err.textContent = 'Please fill in the highlighted fields.';
-      err.hidden = false;
-      bad[0].focus();
-      return;
+  function copyText(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }, function () {
+        var ta = $('orderSummaryText');
+        ta.focus(); ta.select();
+        try { document.execCommand('copy'); onDone(true); } catch (e) { onDone(false); }
+      });
+    } else {
+      var ta = $('orderSummaryText');
+      ta.focus(); ta.select();
+      try { document.execCommand('copy'); onDone(true); } catch (e) { onDone(false); }
     }
-    err.hidden = true;
+  }
 
+  $('placeBtn').addEventListener('click', function () {
     var t = Cart.totals();
-    var val = function (n) { return f[n].value.trim(); };
-    var ig = val('instagram');
-    if (ig && ig[0] !== '@') ig = '@' + ig;
+    if (!t.count) return;
     var order = {
       orderId: Cart.newOrderId(),
       createdAt: new Date().toISOString(),
       currency: 'USD',
       items: t.lines.map(function (l) { return { id: l.id, name: l.name, options: l.options, qty: l.qty, unitPrice: l.unitPrice, lineTotal: l.lineTotal }; }),
       itemCount: t.count,
-      subtotal: t.subtotal, discountPct: t.discountPct, discount: t.discount, total: t.total,
-      customer: { name: val('name'), email: val('email'), instagram: ig, phone: val('phone'),
-                  country: val('country'), address1: val('address1'), address2: val('address2'),
-                  city: val('city'), state: val('state'), zip: val('zip'), note: val('note') },
-      website: f.website.value
+      subtotal: t.subtotal, discountPct: t.discountPct, discount: t.discount, total: t.total
     };
-
-    var btn = $('placeBtn');
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-    Cart.submit(order).then(function (res) {
-      $('cartView').hidden = true;
-      document.querySelector('.cart-title').hidden = true;
-      if (res.ok) {
-        $('doneId').textContent = order.orderId;
-        $('doneEmail').textContent = order.customer.email;
-        $('cartDone').hidden = false;
-        Cart.clear();
-        $('cartEmpty').hidden = true;
-      } else {
-        $('fallbackText').value = Cart.orderText(order);
-        $('igLink').href = 'https://ig.me/m/' + Cart.igHandle;
-        $('cartFallback').hidden = false;
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    var text = Cart.orderText(order);
+    $('orderSummaryText').value = text;
+    $('igLink').href = 'https://ig.me/m/' + Cart.igHandle;
+    $('waLink').href = 'https://wa.me/15627542260?text=' + encodeURIComponent(text);
+    $('cartView').hidden = true;
+    document.querySelector('.cart-title').hidden = true;
+    $('cartDone').hidden = false;
+    copyText(text, function (ok) {
+      $('doneKicker').textContent = ok ? 'Copied to clipboard ✓' : 'Ready to copy';
+      $('copyOrder').textContent = ok ? 'Copied ✓ (Click to copy again)' : 'Copy Order';
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   $('copyOrder').addEventListener('click', function () {
-    var ta = $('fallbackText');
-    var done = function () { $('copyOrder').textContent = 'Copied ✓'; };
-    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); document.execCommand('copy'); done(); });
-    else { ta.select(); document.execCommand('copy'); done(); }
+    var text = $('orderSummaryText').value;
+    copyText(text, function () {
+      $('copyOrder').textContent = 'Copied ✓';
+    });
   });
 
   render();

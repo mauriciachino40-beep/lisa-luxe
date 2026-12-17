@@ -108,10 +108,9 @@
   }
 
   function orderText(order) {
-    var c = order.customer;
     var hasTbd = (order.items || []).some(function (i) { return isTbd(i.lineTotal); });
     return [
-      'Order ' + order.orderId,
+      'Hi Lisa! Here is my order (' + order.orderId + '):',
       '',
       order.items.map(function (i) {
         return i.qty + ' x ' + i.name + (optionText(i.options) ? ' (' + optionText(i.options) + ')' : '') + ' - ' + (isTbd(i.lineTotal) ? '???' : '$' + i.lineTotal.toFixed(2));
@@ -120,9 +119,7 @@
       'Subtotal: ' + fmtMoney(order.subtotal, hasTbd) + (order.discountPct && order.discount > 0 ? '  |  ' + order.discountPct + '% off: -$' + order.discount.toFixed(2) : ''),
       'Total before shipping: ' + fmtMoney(order.total, hasTbd),
       '',
-      c.name + ' | ' + c.email + (c.instagram ? ' | IG ' + c.instagram : ''),
-      [c.address1, c.address2, c.city, c.state, c.zip, c.country].filter(Boolean).join(', '),
-      c.note ? 'Note: ' + c.note : ''
+      'Please confirm availability & total so I can complete payment. Thank you!'
     ].join('\n').trim();
   }
 
