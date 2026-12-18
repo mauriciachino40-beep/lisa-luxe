@@ -55,14 +55,14 @@ window.PRODUCTS = [
     ] },
 
   // ── Carti Collection ──
-  { id: 'nb1', name: 'Nail Bangle (Without Sparkle)', price: 41.80, image: 'images/sq/nb1.jpg', collection: 'carti', category: 'Nail Bangle',
+  { id: 'nb1', name: 'Nail Bangle (Without Sparkle)', price: 41.80, image: 'images/sq/nb1.jpg', images: ["images/sq/nb1.jpg", "images/sq/nb1_2.jpg", "images/sq/nb1_3.jpg", "images/sq/nb1_4.jpg"], collection: 'carti', category: 'Nail Bangle',
     desc: 'A clean, structured bangle with a smooth finish. Minimal hardware, maximum presence.',
     variants: [
       { name: 'Color', options: COLORS4 },
       { name: 'Width', options: ['Slim', 'Thick'] },
       { name: 'Size', options: SIZES }
     ] },
-  { id: 'nb2', name: 'Nail Bangle (With Sparkles)', price: 41.80, image: 'images/sq/nb2.jpg', collection: 'carti', category: 'Nail Bangle',
+  { id: 'nb2', name: 'Nail Bangle (With Sparkles)', price: 41.80, image: 'images/sq/nb2.jpg', images: ["images/sq/nb2.jpg", "images/sq/nb2_2.jpg", "images/sq/nb2_3.jpg", "images/sq/nb2_4.jpg"], collection: 'carti', category: 'Nail Bangle',
     desc: 'The structured bangle, now with a line of sparkle. Polished enough for evening.',
     variants: [
       { name: 'Color', options: COLORS4 },
