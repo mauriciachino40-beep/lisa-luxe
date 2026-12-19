@@ -699,6 +699,7 @@ button { cursor: pointer; font-family: inherit; }
 .pdp-add:hover { background: #1E2B66; }
 
 /* Variant selector */
+#variantBox { margin-bottom: 24px; }
 .variant-group { margin-top: 18px; }
 .variant-label {
   display: block;
