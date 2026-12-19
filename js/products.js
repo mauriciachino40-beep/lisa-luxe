@@ -10,7 +10,7 @@ window.formatPrice = function (p) {
 const STONES = ['Red', 'Black', 'White MOP', 'Grey MOP', 'Pink MOP', 'Malachite', 'Laser Cut', 'Tiger Eye', 'Darker Blue', 'Turquoise', 'Purple Chalcedony', 'Pink Enamel', 'All Diamonds'];
 const STONES_FULL = ['Red', 'Black', 'White MOP', 'Grey MOP', 'Pink MOP', 'Malachite', 'Laser Cut', 'Tiger Eye', 'Darker Blue', 'Turquoise', 'Purple Chalcedony', 'Pink Enamel', 'All Diamonds', 'mini mop butterfly', 'mini turquoise butterfly', 'mini heart', 'ladybug'];
 const COLORS3 = ['Yellow Gold', 'White Gold', 'Rose Gold'];
-const COLORS4 = ['Yellow Gold', 'White Gold', 'Rose Gold', 'Light YG'];
+const COLORS4 = ['Light YG', 'White Gold', 'Rose Gold'];
 const SIZES = ['16cm', '17cm', '18cm', '19cm'];
 
 window.PRODUCTS = [
