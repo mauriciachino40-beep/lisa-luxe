@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Collection — Heritage Luxury Finds</title>
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body>
 
@@ -29,6 +29,16 @@
           <a href="collection.html?c=signature">Signature Collection</a>
         </div>
       </div>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button">By Style</button>
+        <div class="nav-dropdown-menu">
+          <a href="collection.html?style=Ring">Rings</a>
+          <a href="collection.html?style=Necklace">Necklaces</a>
+          <a href="collection.html?style=Bracelet">Bracelets &amp; Bangles</a>
+          <a href="collection.html?style=Earring">Earrings</a>
+          <a href="collection.html?style=Set">Jewelry Sets</a>
+        </div>
+      </div>
     </div>
     <a href="index.html" class="nav-logo"><img src="images/logo-seal-cream.png" alt="Heritage Luxury Finds"></a>
     <div class="nav-links nav-links-right">
@@ -50,6 +60,11 @@
     <a href="collection.html?c=carti">Carti Collection</a>
     <a href="collection.html?c=cc">CC Collection</a>
     <a href="collection.html?c=signature">Signature Collection</a>
+    <a href="collection.html?style=Ring">Rings</a>
+    <a href="collection.html?style=Necklace">Necklaces</a>
+    <a href="collection.html?style=Bracelet">Bracelets &amp; Bangles</a>
+    <a href="collection.html?style=Earring">Earrings</a>
+    <a href="collection.html?style=Set">Jewelry Sets</a>
     <a href="index.html#contact">Contact</a>
   </div>
 </header>
@@ -67,9 +82,10 @@
   <p class="collection-sub" id="colSub"></p>
 </section>
 
-<!-- ====== Sort bar ====== -->
+<!-- ====== Sort & Search bar ====== -->
 <div class="sort-bar">
   <span class="sort-count" id="sortCount"></span>
+  <input type="search" id="catalogSearch" class="catalog-search" placeholder="Search by style, stone, or name…" aria-label="Search products">
   <select id="sortSelect" class="sort-select" aria-label="Sort products">
     <option value="featured">Sort: Featured</option>
     <option value="price-asc">Price: Low to High</option>
@@ -157,37 +173,55 @@
 </footer>
 
 <!-- ====== JS ====== -->
-<script src="js/products.js?v=4"></script>
-<script src="js/cart.js?v=2"></script>
+<script src="js/products.js?v=6"></script>
+<script src="js/cart.js?v=3"></script>
 <script>
 const COLLECTIONS = {
-  all: { name: 'All Products', sub: 'Complete catalog — rings, necklaces, bracelets, earrings & sets' },
-  clover: { name: 'Clover Collection', sub: 'Necklaces, bracelets, rings & earrings' },
+  all: { name: 'All Products', sub: 'Complete catalog — browse by collection, style, or keyword' },
+  clover: { name: 'Clover Collection', sub: 'Rings, necklaces, bracelets & earrings' },
   carti: { name: 'Carti Collection', sub: 'Bangles, rings, necklaces & earrings' },
   cc: { name: 'CC Collection', sub: 'Rings, bangles, necklaces & earrings' },
-  signature: { name: 'Signature Collection', sub: 'Rings, necklaces, bracelets & earrings' }
+  signature: { name: 'Signature Collection', sub: 'Hardware, knot, rings, necklaces, bracelets & earrings' }
 };
+const STYLES = {
+  Ring: { name: 'Rings', sub: 'Browse all rings across every collection', cats: ['Ring'] },
+  Necklace: { name: 'Necklaces', sub: 'Browse all necklaces & pendants across every collection', cats: ['Necklace'] },
+  Bracelet: { name: 'Bracelets & Bangles', sub: 'Browse all bracelets & bangles across every collection', cats: ['Bracelet', 'Love Bangle', 'Nail Bangle', 'Unlimited'] },
+  Earring: { name: 'Earrings', sub: 'Browse all earrings & studs across every collection', cats: ['Earring'] },
+  Set: { name: 'Jewelry Sets', sub: 'Curated matching sets', cats: ['Set'] }
+};
+const COL_LABELS = { clover: 'Clover', carti: 'Carti', cc: 'CC', signature: 'Signature' };
 
 const params = new URLSearchParams(window.location.search);
-const key = COLLECTIONS[params.get('c')] ? params.get('c') : 'all';
-const col = COLLECTIONS[key];
+const styleParam = STYLES[params.get('style')] ? params.get('style') : null;
+const colKey = COLLECTIONS[params.get('c')] ? params.get('c') : 'all';
 
-document.title = col.name + ' — Heritage Luxury Finds';
-document.getElementById('colTitle').textContent = col.name;
-document.getElementById('colSub').textContent = col.sub;
-document.getElementById('crumbCurrent').textContent = col.name;
+const isStyleMode = !!styleParam;
+const meta = isStyleMode ? STYLES[styleParam] : COLLECTIONS[colKey];
 
-const products = key === 'all' ? window.PRODUCTS.slice() : window.PRODUCTS.filter(p => p.collection === key);
-const categories = [...new Set(products.map(p => p.category))];
-let activeCat = 'All';
-let sort = 'featured';
+document.title = meta.name + ' — Heritage Luxury Finds';
+document.getElementById('colTitle').textContent = meta.name;
+document.getElementById('colSub').textContent = meta.sub;
+document.getElementById('crumbCurrent').textContent = meta.name;
+
+const products = isStyleMode
+  ? window.PRODUCTS.filter(p => meta.cats.includes(p.category))
+  : (colKey === 'all' ? window.PRODUCTS.slice() : window.PRODUCTS.filter(p => p.collection === colKey));
 
 const filter = document.getElementById('catFilter');
-['All', ...categories].forEach(cat => {
+let activeFilter = 'All';
+let sort = 'featured';
+let query = '';
+
+const filterValues = isStyleMode
+  ? [...new Set(products.map(p => p.collection))]
+  : [...new Set(products.map(p => p.category))];
+
+['All', ...filterValues].forEach(val => {
   const b = document.createElement('button');
-  b.className = 'cat-pill' + (cat === 'All' ? ' active' : '');
-  b.textContent = cat;
-  b.dataset.cat = cat;
+  b.className = 'cat-pill' + (val === 'All' ? ' active' : '');
+  b.textContent = (isStyleMode && val !== 'All') ? (COL_LABELS[val] || val) : val;
+  b.dataset.cat = val;
   filter.appendChild(b);
 });
 
@@ -209,9 +243,21 @@ function sorted(list) {
 }
 
 function render() {
-  const list = activeCat === 'All' ? products : products.filter(p => p.category === activeCat);
+  let list = activeFilter === 'All'
+    ? products
+    : products.filter(p => isStyleMode ? p.collection === activeFilter : p.category === activeFilter);
+  if (query) {
+    const q = query.toLowerCase();
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q) ||
+      p.collection.toLowerCase().includes(q)
+    );
+  }
   const arr = sorted(list);
-  document.getElementById('productGrid').innerHTML = arr.map(card).join('');
+  document.getElementById('productGrid').innerHTML = arr.length
+    ? arr.map(card).join('')
+    : '<p style="grid-column:1/-1;text-align:center;color:var(--gray-600);padding:40px 0;">No matching pieces found.</p>';
   document.getElementById('sortCount').textContent = 'Showing ' + arr.length + ' of ' + products.length + ' products';
 }
 
@@ -220,12 +266,17 @@ filter.addEventListener('click', e => {
   if (!pill) return;
   filter.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
   pill.classList.add('active');
-  activeCat = pill.dataset.cat;
+  activeFilter = pill.dataset.cat;
   render();
 });
 
 document.getElementById('sortSelect').addEventListener('change', e => {
   sort = e.target.value;
+  render();
+});
+
+document.getElementById('catalogSearch').addEventListener('input', e => {
+  query = e.target.value.trim();
   render();
 });
 

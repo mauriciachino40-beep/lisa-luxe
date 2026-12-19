@@ -701,6 +701,20 @@ button { cursor: pointer; font-family: inherit; }
 /* Variant selector */
 #variantBox { margin-bottom: 24px; }
 .variant-group { margin-top: 18px; }
+.catalog-search {
+  padding: 9px 14px;
+  border: 1px solid var(--gray-200);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--navy);
+  background: var(--white);
+  min-width: 220px;
+  outline: none;
+}
+.catalog-search:focus { border-color: var(--navy); }
+@media (max-width: 600px) {
+  .catalog-search { width: 100%; min-width: 0; order: -1; }
+}
 .variant-label {
   display: block;
   font-size: 12px; font-weight: 700;
