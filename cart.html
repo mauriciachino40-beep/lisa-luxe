@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Bag — Heritage Luxury Finds</title>
-  <link rel="stylesheet" href="css/style.css?v=25">
+  <link rel="stylesheet" href="css/style.css?v=26">
 </head>
 <body>
 
@@ -53,13 +53,34 @@
       Cart <span class="nav-cart-num">(0)</span>
     </button>
   </div>
+  <div class="nav-mobile-bar" aria-label="Quick browse">
+    <a href="collection.html?c=all">All Products</a>
+    <button type="button" data-drawer="drawerCols" onclick="toggleMobileDrawer('drawerCols', this)">Collections &#9662;</button>
+    <button type="button" data-drawer="drawerStyles" onclick="toggleMobileDrawer('drawerStyles', this)">By Style &#9662;</button>
+  </div>
+  <div class="nav-mobile-drawer" id="drawerCols">
+    <a href="collection.html?c=all">All Products</a>
+    <a href="collection.html?c=clover">Clover</a>
+    <a href="collection.html?c=carti">Carti</a>
+    <a href="collection.html?c=cc">CC</a>
+    <a href="collection.html?c=signature">Signature</a>
+  </div>
+  <div class="nav-mobile-drawer" id="drawerStyles">
+    <a href="collection.html?style=Ring">Rings</a>
+    <a href="collection.html?style=Necklace">Necklaces</a>
+    <a href="collection.html?style=Bracelet">Bracelets &amp; Bangles</a>
+    <a href="collection.html?style=Earring">Earrings</a>
+    <a href="collection.html?style=Set">Jewelry Sets</a>
+  </div>
   <div class="nav-mobile-menu" id="mobileMenu">
     <a href="index.html">Home</a>
     <a href="collection.html?c=all">All Products</a>
+    <div class="nav-mobile-heading">By Collection</div>
     <a href="collection.html?c=clover">Clover Collection</a>
     <a href="collection.html?c=carti">Carti Collection</a>
     <a href="collection.html?c=cc">CC Collection</a>
     <a href="collection.html?c=signature">Signature Collection</a>
+    <div class="nav-mobile-heading">By Style</div>
     <a href="collection.html?style=Ring">Rings</a>
     <a href="collection.html?style=Necklace">Necklaces</a>
     <a href="collection.html?style=Bracelet">Bracelets &amp; Bangles</a>
@@ -266,7 +287,20 @@
 </footer>
 
 <script>
+function toggleMobileDrawer(id, btn) {
+  var target = document.getElementById(id);
+  var willOpen = !target.classList.contains('open');
+  document.querySelectorAll('.nav-mobile-drawer').forEach(function(d) { d.classList.remove('open'); });
+  document.querySelectorAll('.nav-mobile-bar button').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('mobileMenu').classList.remove('open');
+  if (willOpen) {
+    target.classList.add('open');
+    if (btn) btn.classList.add('active');
+  }
+}
 function toggleMenu() {
+  document.querySelectorAll('.nav-mobile-drawer').forEach(function(d) { d.classList.remove('open'); });
+  document.querySelectorAll('.nav-mobile-bar button').forEach(function(b) { b.classList.remove('active'); });
   var menu = document.getElementById('mobileMenu');
   var btn = document.querySelector('.nav-burger');
   var open = menu.classList.toggle('open');
